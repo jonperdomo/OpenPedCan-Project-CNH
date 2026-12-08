@@ -49,6 +49,36 @@ results/{deconv_method}_output.rds
 
 For `xCell`, the results in the rds file are predicted immune scores per cell type per input sample. These scores are not actual cell fractions but arbitrary scores representing enrichment of the cell types which can be compared across various cancer/gtex groups. The `quanTIseq` results, in contrast, provide an absolute score that can be interpreted as a cell fraction and the results in the rds file are the absolute scores per cell type per input sample. Depending on the user requirements, the output can also be used to create various visualizations. 
 
+#### 02-mb-subtype-immune-cell-analysis.R
+
+1 . Inputs from data download
+
+```
+results/{deconv_method}_output.rds
+data/histologies.tsv
+```
+
+2. Function
+
+This script analyzes the immune cell content across different medulloblastoma molecular subtypes. It uses the deconvolution results from `01-immune-deconv.R` and the clinical data to perform statistical tests and generate visualizations.
+
+3. Output: 
+
+```
+results/mb_subtype_{deconv_method}_all_plots.pdf
+results/mb_subtype_{deconv_method}_cell_type_stats.tsv
+results/mb_subtype_{deconv_method}_pairwise_wilcox.tsv
+results/mb_subtype_{deconv_method}_library_adjusted_tests.tsv
+```
+
+- `all_plots.pdf`: three pages.
+  - Page 1: boxplots of every cell type by subtype, ordered by significance, with significant pairwise comparisons marked.
+  - Page 2: a heatmap of median scores per subtype (z-scored across subtypes within each cell type) and a PCA of all samples on their cell-type scores.
+  - Page 3: a comparison of subtype significance with and without adjusting for RNA library type, with the results of the library type checks in the caption.
+- `cell_type_stats.tsv`: per cell type, the Kruskal-Wallis p-value and BH-adjusted p-value, the fraction of samples with a non-zero score, and whether it passes the prevalence and significance filters.
+- `pairwise_wilcox.tsv`: BH-adjusted pairwise Wilcoxon p-values for each cell type and pair of subtypes.
+- `library_adjusted_tests.tsv`: per cell type, the subtype test with and without RNA library type as a covariate (rank-based linear model, BH-adjusted), and whether significance changed.
+
 ### Running the analysis
 
 The following script will run the full analysis using either of the two methods of choice: `xCell` or `quanTIseq`. `xCell` is run by default, so to select `quanTIseq`, see code option in chunk below.
